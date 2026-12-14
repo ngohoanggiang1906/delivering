@@ -153,12 +153,28 @@ export default function WorkdayViewer() {
   const shippers = filteredEmployees.filter((e) => e.role === "shipper");
 
   const handleExportPdf = useCallback(async () => {
-    if (!scheduleRef.current || exporting || loading) return;
+    const el = scheduleRef.current;
+    if (!el || exporting || loading) return;
     setExporting(true);
+    const prevOverflow = el.style.overflow;
+    const prevWidth = el.style.width;
     try {
-      const dataUrl = await toPng(scheduleRef.current, {
+      // Expand container temporarily so mobile/small screens capture full schedule without scrollbars
+      el.style.overflow = "visible";
+      const fullWidth = Math.max(el.scrollWidth, el.offsetWidth);
+      el.style.width = `${fullWidth}px`;
+      const fullHeight = Math.max(el.scrollHeight, el.offsetHeight);
+
+      const dataUrl = await toPng(el, {
         backgroundColor: "#ffffff",
         pixelRatio: 2,
+        width: fullWidth,
+        height: fullHeight,
+        style: {
+          overflow: "visible",
+          width: `${fullWidth}px`,
+          height: `${fullHeight}px`,
+        },
       });
 
       const pdf = new jsPDF({
@@ -202,6 +218,8 @@ export default function WorkdayViewer() {
 
       pdf.save(`lich-lam-viec_${weekStart}_${branchSlug}_${roleSlug}.pdf`);
     } finally {
+      el.style.overflow = prevOverflow;
+      el.style.width = prevWidth;
       setExporting(false);
     }
   }, [branchFilter, exporting, loading, roleFilter, weekStart]);

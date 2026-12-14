@@ -28,6 +28,12 @@ export default function Home() {
         >
           Lịch làm việc
         </Link>
+        <Link
+          href="/generate-img-by-barcode"
+          className="px-6 py-3 rounded-lg bg-white text-slate-900 border border-slate-300 font-medium text-center hover:bg-slate-100 transition-colors"
+        >
+          Tạo ảnh &amp; PDF theo Barcode
+        </Link>
       </div>
     </main>
   );

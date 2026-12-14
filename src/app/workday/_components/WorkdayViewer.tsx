@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Camera, ChevronLeft, ChevronRight, Clock, FileDown, X } from "lucide-react";
+import { Camera, ChevronLeft, ChevronRight, Clock, FileDown, Loader2, X } from "lucide-react";
 import { toPng } from "html-to-image";
 import { jsPDF } from "jspdf";
 
@@ -351,10 +351,19 @@ export default function WorkdayViewer() {
         </div>
 
         {/* Schedule Table */}
-        <div
-          ref={scheduleRef}
-          className="bg-white rounded-sm border border-slate-200 overflow-x-auto shadow-sm"
-        >
+        <div className="relative">
+          {loading && (
+            <div className="absolute inset-0 z-20 bg-white/70 backdrop-blur-[1px] flex items-center justify-center rounded-sm">
+              <div className="flex items-center gap-2 px-3.5 py-2 bg-white border border-slate-200 rounded-sm shadow-xs text-xs font-medium text-slate-700">
+                <Loader2 className="w-4 h-4 animate-spin text-slate-600" />
+                Đang tải lịch làm việc...
+              </div>
+            </div>
+          )}
+          <div
+            ref={scheduleRef}
+            className="bg-white rounded-sm border border-slate-200 overflow-x-auto shadow-sm"
+          >
           <table className="w-full text-sm border-collapse min-w-[820px]">
             <thead>
               <tr className="bg-slate-50 border-b border-slate-200">
@@ -492,6 +501,7 @@ export default function WorkdayViewer() {
               )}
             </tbody>
           </table>
+          </div>
         </div>
       </main>
 

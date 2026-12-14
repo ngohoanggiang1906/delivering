@@ -9,6 +9,7 @@ import {
   Clock,
   Edit2,
   ExternalLink,
+  Loader2,
   LogOut,
   Plus,
   Trash2,
@@ -114,6 +115,7 @@ export default function AdminWorkday() {
   const [shifts, setShifts] = useState<Shift[]>([]);
   const [assignments, setAssignments] = useState<WorkAssignment[]>([]);
   const [loading, setLoading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   // Employee form
   const [empModalOpen, setEmpModalOpen] = useState(false);
@@ -218,69 +220,89 @@ export default function AdminWorkday() {
 
   const handleSaveEmployee = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!empName.trim()) return;
-    const url = editingEmp
-      ? `/api/workday/employees/${editingEmp._id}`
-      : "/api/workday/employees";
-    const method = editingEmp ? "PATCH" : "POST";
-    const res = await fetch(url, {
-      method,
-      headers: authHeaders,
-      body: JSON.stringify({
-        name: empName.trim(),
-        role: empRole,
-        phone: empPhone.trim(),
-      }),
-    });
-    if (res.ok) {
-      setEmpModalOpen(false);
-      setEditingEmp(null);
-      setEmpName("");
-      setEmpPhone("");
-      fetchAll();
+    if (!empName.trim() || submitting) return;
+    setSubmitting(true);
+    try {
+      const url = editingEmp
+        ? `/api/workday/employees/${editingEmp._id}`
+        : "/api/workday/employees";
+      const method = editingEmp ? "PATCH" : "POST";
+      const res = await fetch(url, {
+        method,
+        headers: authHeaders,
+        body: JSON.stringify({
+          name: empName.trim(),
+          role: empRole,
+          phone: empPhone.trim(),
+        }),
+      });
+      if (res.ok) {
+        setEmpModalOpen(false);
+        setEditingEmp(null);
+        setEmpName("");
+        setEmpPhone("");
+        fetchAll();
+      }
+    } finally {
+      setSubmitting(false);
     }
   };
 
   const handleDeleteEmployee = async (id: string) => {
-    if (!confirm("Xóa nhân viên này và toàn bộ lịch của họ?")) return;
-    const res = await fetch(`/api/workday/employees/${id}`, {
-      method: "DELETE",
-      headers: authHeaders,
-    });
-    if (res.ok) fetchAll();
+    if (!confirm("Xóa nhân viên này và toàn bộ lịch của họ?") || submitting) return;
+    setSubmitting(true);
+    try {
+      const res = await fetch(`/api/workday/employees/${id}`, {
+        method: "DELETE",
+        headers: authHeaders,
+      });
+      if (res.ok) fetchAll();
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleSaveShift = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!shiftStart || !shiftEnd) return;
-    const url = editingShift
-      ? `/api/workday/shifts/${editingShift._id}`
-      : "/api/workday/shifts";
-    const method = editingShift ? "PATCH" : "POST";
-    const res = await fetch(url, {
-      method,
-      headers: authHeaders,
-      body: JSON.stringify({
-        startTime: shiftStart,
-        endTime: shiftEnd,
-        color: shiftColor,
-      }),
-    });
-    if (res.ok) {
-      setShiftModalOpen(false);
-      setEditingShift(null);
-      setTimePickerOpen(null);
-      fetchAll();
+    if (!shiftStart || !shiftEnd || submitting) return;
+    setSubmitting(true);
+    try {
+      const url = editingShift
+        ? `/api/workday/shifts/${editingShift._id}`
+        : "/api/workday/shifts";
+      const method = editingShift ? "PATCH" : "POST";
+      const res = await fetch(url, {
+        method,
+        headers: authHeaders,
+        body: JSON.stringify({
+          startTime: shiftStart,
+          endTime: shiftEnd,
+          color: shiftColor,
+        }),
+      });
+      if (res.ok) {
+        setShiftModalOpen(false);
+        setEditingShift(null);
+        setTimePickerOpen(null);
+        fetchAll();
+      }
+    } finally {
+      setSubmitting(false);
     }
   };
 
   const handleDeleteShift = async (id: string) => {
-    if (!confirm("Xóa ca làm việc này?")) return;
-    const res = await fetch(`/api/workday/shifts/${id}`, {
-      method: "DELETE",
-      headers: authHeaders,
-    });
-    if (res.ok) fetchAll();
+    if (!confirm("Xóa ca làm việc này?") || submitting) return;
+    setSubmitting(true);
+    try {
+      const res = await fetch(`/api/workday/shifts/${id}`, {
+        method: "DELETE",
+        headers: authHeaders,
+      });
+      if (res.ok) fetchAll();
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const toggleAssignment = async (
@@ -290,24 +312,30 @@ export default function AdminWorkday() {
     branch: BranchName,
     statusType: AssignmentStatusType = "SHIFT"
   ) => {
+    if (submitting) return;
     setAssignError("");
-    const res = await fetch("/api/workday/assignments", {
-      method: "POST",
-      headers: authHeaders,
-      body: JSON.stringify({
-        weekStart,
-        date,
-        branch,
-        shiftId,
-        employeeId,
-        statusType,
-      }),
-    });
-    if (res.ok) {
-      fetchAll();
-    } else {
-      const data = await res.json().catch(() => ({}));
-      setAssignError(data.error || "Không thể xếp ca làm việc.");
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/workday/assignments", {
+        method: "POST",
+        headers: authHeaders,
+        body: JSON.stringify({
+          weekStart,
+          date,
+          branch,
+          shiftId,
+          employeeId,
+          statusType,
+        }),
+      });
+      if (res.ok) {
+        fetchAll();
+      } else {
+        const data = await res.json().catch(() => ({}));
+        setAssignError(data.error || "Không thể xếp ca làm việc.");
+      }
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -627,10 +655,11 @@ export default function AdminWorkday() {
                 </tbody>
               </table>
             </div>
-            {loading && (
-              <p className="text-xs text-slate-400 text-right">
-                Đang đồng bộ dữ liệu...
-              </p>
+            {(loading || submitting) && (
+              <div className="fixed bottom-4 right-4 z-50 flex items-center gap-2 px-3 py-2 bg-slate-900 text-white text-xs font-medium rounded-sm shadow-md">
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                {submitting ? "Đang lưu thay đổi..." : "Đang đồng bộ dữ liệu..."}
+              </div>
             )}
           </div>
         )}

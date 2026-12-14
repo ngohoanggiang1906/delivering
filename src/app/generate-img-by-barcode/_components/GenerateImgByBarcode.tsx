@@ -17,7 +17,6 @@ import {
   Loader2,
   Lock,
   RefreshCw,
-  Square,
   X,
 } from "lucide-react";
 import { generateBarcodeBatchPdf } from "@/lib/barcodePdf";
@@ -55,7 +54,6 @@ export default function GenerateImgByBarcode() {
   const [items, setItems] = useState<BarcodeItem[]>([]);
   const [loadingSheet, setLoadingSheet] = useState(true);
   const [isFetching, setIsFetching] = useState(false);
-  const [isFetchingAll, setIsFetchingAll] = useState(false);
   const [filter, setFilter] = useState<FilterMode>("all");
   const [notice, setNotice] = useState<string | null>(null);
   const [pdfProgress, setPdfProgress] = useState<Record<number, string>>({});
@@ -67,7 +65,6 @@ export default function GenerateImgByBarcode() {
   } | null>(null);
   const [showScrollTop, setShowScrollTop] = useState(false);
 
-  const stopFetchAllRef = useRef(false);
   const itemsRef = useRef<BarcodeItem[]>([]);
 
   useEffect(() => {
@@ -178,28 +175,6 @@ export default function GenerateImgByBarcode() {
       setIsFetching(false);
     }
   }, []);
-
-  const handleFetchAll = async () => {
-    if (isFetchingAll) {
-      stopFetchAllRef.current = true;
-      return;
-    }
-    stopFetchAllRef.current = false;
-    setIsFetchingAll(true);
-    setNotice("Đang lấy toàn bộ barcode chưa có ảnh (12 mã/lượt)...");
-
-    try {
-      while (!stopFetchAllRef.current) {
-        const fetchedCount = await fetchNextBatch(FETCH_CHUNK);
-        if (fetchedCount === 0) break;
-      }
-      setNotice(
-        stopFetchAllRef.current ? "Đã tạm dừng lấy ảnh." : "Đã hoàn tất lấy tất cả ảnh!"
-      );
-    } finally {
-      setIsFetchingAll(false);
-    }
-  };
 
   const handleGeneratePdf = async (batchItems: BarcodeItem[], batchNum: number) => {
     const proxyUrls = batchItems
@@ -333,37 +308,15 @@ export default function GenerateImgByBarcode() {
 
             <button
               onClick={() => fetchNextBatch(FETCH_CHUNK)}
-              disabled={isFetching || isFetchingAll || stats.pending === 0}
+              disabled={isFetching || stats.pending === 0}
               className="px-3.5 py-1.5 bg-[#47BEF6] hover:bg-[#35afe8] text-white rounded-sm text-xs font-medium flex items-center gap-1.5 transition disabled:opacity-50 cursor-pointer"
             >
-              {isFetching && !isFetchingAll ? (
+              {isFetching ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
               ) : (
                 <CloudDownload className="w-3.5 h-3.5" />
               )}
               Lấy 12 ảnh tiếp theo
-            </button>
-
-            <button
-              onClick={handleFetchAll}
-              disabled={(!isFetchingAll && stats.pending === 0) || loadingSheet}
-              className={`px-3.5 py-1.5 rounded-sm text-xs font-medium flex items-center gap-1.5 border transition disabled:opacity-50 cursor-pointer ${
-                isFetchingAll
-                  ? "bg-slate-900 hover:bg-slate-800 text-white border-slate-900"
-                  : "bg-white hover:bg-slate-50 text-slate-700 border-slate-300"
-              }`}
-            >
-              {isFetchingAll ? (
-                <>
-                  <Square className="w-3 h-3 fill-current" />
-                  Dừng lấy
-                </>
-              ) : (
-                <>
-                  <CloudDownload className="w-3.5 h-3.5" />
-                  Lấy tất cả
-                </>
-              )}
             </button>
           </div>
         </div>

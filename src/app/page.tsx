@@ -34,6 +34,12 @@ export default function Home() {
         >
           Tạo ảnh &amp; PDF theo Barcode
         </Link>
+        <Link
+          href="/staff-cleaner"
+          className="px-6 py-3 rounded-lg bg-white text-slate-900 border border-slate-300 font-medium text-center hover:bg-slate-100 transition-colors"
+        >
+          Lịch dọn dẹp văn phòng
+        </Link>
       </div>
     </main>
   );

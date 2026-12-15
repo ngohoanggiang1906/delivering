@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/staff-cleaner/cron",
+      "schedule": "38 7 * * 1-4"
+    }
+  ]
+}

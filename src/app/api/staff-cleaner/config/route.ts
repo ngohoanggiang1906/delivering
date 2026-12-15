@@ -22,7 +22,7 @@ export async function PUT(req: NextRequest) {
     await CleanerConfig.findOneAndUpdate(
       { key: "default" },
       { $set: { anchorDate } },
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: "after" }
     );
 
     return NextResponse.json({ ok: true, anchorDate });

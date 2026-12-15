@@ -31,7 +31,7 @@ export async function PATCH(
     const updated = await CleanerStaff.findByIdAndUpdate(
       id,
       { $set: { name } },
-      { new: true }
+      { returnDocument: "after" }
     ).lean();
 
     if (!updated) {

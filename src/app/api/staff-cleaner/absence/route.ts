@@ -25,13 +25,13 @@ export async function POST(req: NextRequest) {
       await CleanerDayStatus.findOneAndUpdate(
         { date },
         { $addToSet: { absentStaffIds: objectId } },
-        { upsert: true, new: true }
+        { upsert: true, returnDocument: "after" }
       );
     } else {
       await CleanerDayStatus.findOneAndUpdate(
         { date },
         { $pull: { absentStaffIds: objectId } },
-        { new: true }
+        { returnDocument: "after" }
       );
     }
 

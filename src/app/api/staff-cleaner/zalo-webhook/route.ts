@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
     await CleanerBotGroup.findOneAndUpdate(
       { chatId },
       { $set: { isActive: true, lastMessageAt: new Date() } },
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: "after" }
     );
 
     if (!rawText) {
@@ -53,13 +53,12 @@ export async function POST(req: NextRequest) {
     const cmd = normalizeCommand(rawText);
 
     if (
-      cmd === "/hom nay ai truc" ||
-      cmd.startsWith("/hom nay ai truc ") ||
-      cmd === "/aitruc"
+      cmd.includes("/hom nay ai truc") ||
+      cmd.includes("/aitruc")
     ) {
       const { message } = await getTodayCleanerMessage(conn);
       await sendZaloMessage(chatId, message);
-    } else if (cmd === "/dangky" || cmd === "/dang ky") {
+    } else if (cmd.includes("/dangky") || cmd.includes("/dang ky")) {
       await sendZaloMessage(
         chatId,
         "✅ Đã đăng ký nhóm này nhận nhắc nhở lịch dọn dẹp lúc 8:00 sáng (Thứ 2 – Thứ 5)."

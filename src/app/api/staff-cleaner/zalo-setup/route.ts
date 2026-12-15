@@ -25,7 +25,9 @@ export async function POST() {
     }
 
     const webhookUrl = `${deployUrl}/api/staff-cleaner/zalo-webhook`;
-    const secret = process.env.ZALO_WEBHOOK_SECRET?.trim();
+    const secret =
+      process.env.ZALO_WEBHOOK_SECRET?.trim() ||
+      "cleaner-zalo-webhook-secret-2026";
     const result = await setZaloWebhook(webhookUrl, secret);
 
     return NextResponse.json({

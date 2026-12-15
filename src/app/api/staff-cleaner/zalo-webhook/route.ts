@@ -16,12 +16,12 @@ function normalizeCommand(text: string): string {
 
 export async function POST(req: NextRequest) {
   try {
-    const expectedSecret = process.env.ZALO_WEBHOOK_SECRET?.trim();
-    if (expectedSecret) {
-      const headerSecret = req.headers.get("x-bot-api-secret-token");
-      if (headerSecret !== expectedSecret) {
-        return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
-      }
+    const expectedSecret =
+      process.env.ZALO_WEBHOOK_SECRET?.trim() ||
+      "cleaner-zalo-webhook-secret-2026";
+    const headerSecret = req.headers.get("x-bot-api-secret-token");
+    if (headerSecret !== expectedSecret) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     }
 
     const payload = await req.json().catch(() => null);

@@ -106,9 +106,6 @@ export async function getTodayCleanerMessage(conn: Connection): Promise<{
   const todaySchedule =
     scheduleMap[today] ?? buildEmptyDaySchedule(today, today < anchorDate);
 
-  const deployUrl = process.env.URL_DEPLOY?.trim().replace(/\/$/, "");
-  const pageLink = deployUrl ? `\nXem lịch: ${deployUrl}/staff-cleaner` : "";
-
   if (!todaySchedule.isCleaningDay) {
     let nextText = "";
     for (let i = 1; i <= 7; i++) {
@@ -122,7 +119,7 @@ export async function getTodayCleanerMessage(conn: Connection): Promise<{
     return {
       isCleaningDay: false,
       date: today,
-      message: `Hôm nay (${todaySchedule.dayLabel}, ${todaySchedule.dateLabel}) không có lịch dọn dẹp (chỉ dọn từ Thứ 2 – Thứ 5).${nextText}${pageLink}`,
+      message: `Hôm nay (${todaySchedule.dayLabel}, ${todaySchedule.dateLabel}) không có lịch dọn dẹp (chỉ dọn từ Thứ 2 – Thứ 5).${nextText}`,
     };
   }
 
@@ -130,7 +127,7 @@ export async function getTodayCleanerMessage(conn: Connection): Promise<{
     return {
       isCleaningDay: true,
       date: today,
-      message: `Lịch dọn dẹp áp dụng từ ngày ${anchorDate}.${pageLink}`,
+      message: `Lịch dọn dẹp áp dụng từ ngày ${anchorDate}.`,
     };
   }
 
@@ -138,7 +135,7 @@ export async function getTodayCleanerMessage(conn: Connection): Promise<{
     return {
       isCleaningDay: true,
       date: today,
-      message: `Hôm nay (${todaySchedule.dayLabel}, ${todaySchedule.dateLabel}) tất cả nhân viên đều đang báo nghỉ.${pageLink}`,
+      message: `Hôm nay (${todaySchedule.dayLabel}, ${todaySchedule.dateLabel}) tất cả nhân viên đều đang báo nghỉ.`,
     };
   }
 
@@ -152,6 +149,6 @@ export async function getTodayCleanerMessage(conn: Connection): Promise<{
   return {
     isCleaningDay: true,
     date: today,
-    message: `🧹 Hôm nay (${todaySchedule.dayLabel}, ${todaySchedule.dateLabel}) tới lượt ${todaySchedule.assignedStaff.name} dọn dẹp văn phòng!${shiftedNote}${pageLink}`,
+    message: `🧹 Hôm nay (${todaySchedule.dayLabel}, ${todaySchedule.dateLabel}) tới lượt ${todaySchedule.assignedStaff.name} dọn dẹp văn phòng!${shiftedNote}`,
   };
 }

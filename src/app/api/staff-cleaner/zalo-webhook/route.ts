@@ -61,7 +61,8 @@ export async function POST(req: NextRequest) {
     } else if (cmd.includes("/dangky") || cmd.includes("/dang ky")) {
       await sendZaloMessage(
         chatId,
-        "✅ Đã đăng ký nhóm này nhận nhắc nhở lịch dọn dẹp lúc 8:00 sáng (Thứ 2 – Thứ 5)."
+        "✅ Đã đăng ký nhóm này nhận nhắc nhở lịch dọn dẹp lúc 8:00 sáng (Thứ 2 – Thứ 5).",
+        { sendSticker: false }
       );
     }
 

@@ -22,17 +22,21 @@ function getBotToken(): string {
   return token;
 }
 
-export async function sendZaloSticker(chatId: string, stickerId: string) {
+export async function sendZaloSticker(chatId: string, sticker: string) {
   const token = getBotToken();
   const res = await fetch(`${ZALO_API_BASE}/bot${token}/sendSticker`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ chat_id: chatId, sticker_id: stickerId }),
+    body: JSON.stringify({ chat_id: chatId, sticker }),
   });
   return res.json().catch(() => null);
 }
 
-export async function sendZaloMessage(chatId: string, text: string) {
+export async function sendZaloMessage(
+  chatId: string,
+  text: string,
+  options?: { sendSticker?: boolean }
+) {
   const token = getBotToken();
   const res = await fetch(`${ZALO_API_BASE}/bot${token}/sendMessage`, {
     method: "POST",
@@ -47,11 +51,12 @@ export async function sendZaloMessage(chatId: string, text: string) {
     );
   }
 
-  // Only send sticker after sendMessage succeeded
-  try {
-    await sendZaloSticker(chatId, DEFAULT_STICKER_ID);
-  } catch (err) {
-    console.error("Zalo sendSticker failed:", err);
+  if (options?.sendSticker !== false) {
+    try {
+      await sendZaloSticker(chatId, DEFAULT_STICKER_ID);
+    } catch (err) {
+      console.error("Zalo sendSticker failed:", err);
+    }
   }
 
   return data;

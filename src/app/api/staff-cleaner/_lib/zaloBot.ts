@@ -12,6 +12,7 @@ import {
 } from "./schedule";
 
 const ZALO_API_BASE = "https://bot-api.zaloplatforms.com";
+const DEFAULT_STICKER_ID = "6a7a792d4568ac36f579";
 
 function getBotToken(): string {
   const token = process.env.BOT_CLEANER_TOKEN?.trim();
@@ -19,6 +20,16 @@ function getBotToken(): string {
     throw new Error("Thiếu biến môi trường BOT_CLEANER_TOKEN.");
   }
   return token;
+}
+
+export async function sendZaloSticker(chatId: string, stickerId: string) {
+  const token = getBotToken();
+  const res = await fetch(`${ZALO_API_BASE}/bot${token}/sendSticker`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ chat_id: chatId, sticker_id: stickerId }),
+  });
+  return res.json().catch(() => null);
 }
 
 export async function sendZaloMessage(chatId: string, text: string) {
@@ -30,11 +41,19 @@ export async function sendZaloMessage(chatId: string, text: string) {
   });
 
   const data = await res.json().catch(() => null);
-  if (!res.ok) {
+  if (!res.ok || data?.ok === false) {
     throw new Error(
       `Zalo sendMessage failed (${res.status}): ${JSON.stringify(data)}`
     );
   }
+
+  // Only send sticker after sendMessage succeeded
+  try {
+    await sendZaloSticker(chatId, DEFAULT_STICKER_ID);
+  } catch (err) {
+    console.error("Zalo sendSticker failed:", err);
+  }
+
   return data;
 }
 

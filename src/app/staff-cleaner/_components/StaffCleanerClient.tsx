@@ -117,8 +117,10 @@ export default function StaffCleanerClient() {
   }, []);
 
   const handleWeekChange = async (nextWeekStart: string) => {
+    setBusy(true);
     setWeekStart(nextWeekStart);
     await fetchSchedule(nextWeekStart);
+    setBusy(false);
   };
 
   const handleAbsence = async (
@@ -254,12 +256,24 @@ export default function StaffCleanerClient() {
       <div className="w-full space-y-4">
         {/* Header */}
         <header className="flex items-center justify-between gap-3">
-          <h1 className="text-xl font-bold text-slate-900">
-            Lịch Dọn Dẹp Văn Phòng
-          </h1>
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-xl font-bold text-slate-900">
+              Lịch Dọn Dẹp Văn Phòng
+            </h1>
+            {busy && (
+              <span className="inline-flex items-center gap-1 text-xs text-slate-500">
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#47BEF6]" />
+                <span>Đang xử lý...</span>
+              </span>
+            )}
+          </div>
           <button
             type="button"
-            onClick={() => fetchSchedule("")}
+            onClick={async () => {
+              setBusy(true);
+              await fetchSchedule("");
+              setBusy(false);
+            }}
             disabled={busy}
             className="px-3 py-1.5 rounded-sm bg-white border border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
           >
@@ -518,7 +532,11 @@ export default function StaffCleanerClient() {
                 disabled={busy || !newName.trim()}
                 className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-sm bg-[#47BEF6] text-white text-xs font-medium hover:bg-[#38aee6] disabled:opacity-50"
               >
-                <Plus className="w-3.5 h-3.5" />
+                {busy ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Plus className="w-3.5 h-3.5" />
+                )}
                 <span>Thêm</span>
               </button>
             </form>

@@ -165,14 +165,14 @@ export async function getTodayCleanerMessage(conn: Connection): Promise<{
 
   const shiftedNote =
     todaySchedule.skippedStaff.length > 0
-      ? `\n(Dồn lịch vì ${todaySchedule.skippedStaff
+      ? `\n🌸 Lịch được điều chỉnh một chút vì ${todaySchedule.skippedStaff
           .map((s) => s.name)
-          .join(", ")} nghỉ)`
+          .join(", ")} đang nghỉ nhé!`
       : "";
 
   return {
     isCleaningDay: true,
     date: today,
-    message: `🧹 Hôm nay (${todaySchedule.dayLabel}, ${todaySchedule.dateLabel}) tới lượt ${todaySchedule.assignedStaff.name} dọn dẹp văn phòng!${shiftedNote}`,
+    message: `🧸 Ting ting! Hôm nay (${todaySchedule.dayLabel}, ${todaySchedule.dateLabel}) đến lượt ${todaySchedule.assignedStaff.name} trở thành "chiến thần vệ sinh" của văn phòng rồi! 🧹✨${shiftedNote}\n💖 Cùng nhau giữ văn phòng sạch xinh, thơm tho nhé!`,
   };
 }
